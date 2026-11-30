@@ -29,9 +29,11 @@ class JournalpostToInstanceReceiptDispatchEntityConvertingService(
     private val personResourceCache: FintCache<String, PersonResource>,
 ) {
     fun map(sakResource: SakResource): JournalpostReceipt {
+        val journalposter = sakResource.journalpost.orEmpty()
         val journalpostResource =
-            requireNotNull(sakResource.journalpost.singleOrNull()) {
-                "Expected one journalpost in the archive lookup result"
+            requireNotNull(journalposter.singleOrNull()) {
+                val mappeId = sakResource.mappeId?.identifikatorverdi
+                "Expected one journalpost for case $mappeId, found ${journalposter.size}"
             }
 
         val saksansvarligPersonalressursResource =

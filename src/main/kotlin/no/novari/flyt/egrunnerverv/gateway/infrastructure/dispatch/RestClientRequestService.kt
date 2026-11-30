@@ -44,14 +44,19 @@ class RestClientRequestService(
             log.atError {
                 cause = exception
                 message = "Failed to dispatch instance receipt"
-                arguments = arrayOf(uri, exception.statusCode, exception.responseBodyAsString)
+                arguments =
+                    arrayOf(
+                        kv("uri", uri),
+                        kv("saksnummer", saksnummer),
+                        kv("statusCode", exception.statusCode),
+                    )
             }
             throw exception
         } catch (exception: Exception) {
             log.atError {
                 cause = exception
                 message = "Failed to dispatch instance receipt"
-                arguments = arrayOf(uri, exception.message)
+                arguments = arrayOf(kv("uri", uri), kv("saksnummer", saksnummer))
             }
             throw exception
         }

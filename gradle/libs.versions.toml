@@ -5,6 +5,7 @@ flyt-gateway-starter = "6.0.0-rc-6"
 flyt-cache = "4.0.0-rc-5"
 fint-model-resource = "1.0.1"
 fint-resource-model = "4.1.0"
+jackson2 = "2.22.4"
 validation-api = "2.0.1.Final"
 kotlin-logging = "8.0.7"
 logstash-logback-encoder = "9.0"
@@ -20,6 +21,7 @@ spring-boot-dependencies = { module = "org.springframework.boot:spring-boot-depe
 flyt-gateway-starter = { module = "no.novari:flyt-gateway-starter", version.ref = "flyt-gateway-starter" }
 flyt-cache = { module = "no.novari:flyt-cache", version.ref = "flyt-cache" }
 fint-model-resource = { module = "no.novari:fint-model-resource", version.ref = "fint-model-resource" }
+jackson2-bom = { module = "com.fasterxml.jackson:jackson-bom", version.ref = "jackson2" }
 fint-arkiv-resource-model = { module = "no.novari:fint-arkiv-resource-model-java", version.ref = "fint-resource-model" }
 fint-administrasjon-resource-model = { module = "no.novari:fint-administrasjon-resource-model-java", version.ref = "fint-resource-model" }
 validation-api = { module = "javax.validation:validation-api", version.ref = "validation-api" }

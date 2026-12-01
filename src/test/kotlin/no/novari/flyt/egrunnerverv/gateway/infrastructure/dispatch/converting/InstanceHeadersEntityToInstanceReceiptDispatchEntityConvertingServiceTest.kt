@@ -161,6 +161,30 @@ class InstanceHeadersEntityToInstanceReceiptDispatchEntityConvertingServiceTest 
     }
 
     @Test
+    fun `reports case id and journalpost count when the archive lookup returns no journalpost`() {
+        server
+            .expect(requestTo("$baseUrl/arkiv/saker?archiveInstanceId=202412345-%5B8%5D"))
+            .andRespond(
+                withSuccess(
+                    """{"mappeId":{"identifikatorverdi":"202412345"},"journalpost":[]}""",
+                    MediaType.APPLICATION_JSON,
+                ),
+            )
+
+        assertThatThrownBy {
+            service.convert(
+                InstanceHeadersEntity(
+                    sourceApplicationInstanceId = "id-1",
+                    sourceApplicationIntegrationId = "journalpost",
+                    archiveInstanceId = "202412345-[8]",
+                ),
+            )
+        }.isInstanceOf(IllegalArgumentException::class.java)
+            .hasMessageContaining("202412345")
+            .hasMessageContaining("found 0")
+    }
+
+    @Test
     fun `convert throws on unexpected integration id`() {
         assertThatThrownBy {
             service.convert(

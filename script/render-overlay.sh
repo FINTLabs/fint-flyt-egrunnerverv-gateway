@@ -57,8 +57,6 @@ overlay_config() {
       ORG_NUMBER=999999999
       if [[ "$environment" == "beta" ]]; then
         CHECK_EMAIL_DOMAIN=false
-        DISPATCH_BASE_URL_OVERRIDE="$PROD_DISPATCH_BASE_URL"
-        DISPATCH_TOKEN_URI_OVERRIDE="$PROD_DISPATCH_TOKEN_URL"
       fi
       ;;
     innlandetfylke-no)

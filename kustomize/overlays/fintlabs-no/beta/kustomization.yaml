@@ -44,16 +44,6 @@ patches:
         value:
           name: novari.flyt.egrunnerverv.checkEmailDomain
           value: "false"
-      - op: add
-        path: "/spec/env/-"
-        value:
-          name: novari.flyt.egrunnerverv.dispatch.base-url
-          value: "https://vigoiks.service-now.com/api/now/table"
-      - op: add
-        path: "/spec/env/-"
-        value:
-          name: novari.flyt.egrunnerverv.dispatch.token-uri
-          value: "https://vigoiks.service-now.com/oauth_token.do"
       - op: replace
         path: "/spec/probes/startup/path"
         value: "/beta/actuator/health"

@@ -25,7 +25,12 @@ patches:
         path: "/spec/env/-"
         value:
           name: novari.kafka.topic.org-id
-          value: "$NAMESPACE"$ENV_PATCHES$DISPATCH_PATCHES
+          value: "$NAMESPACE"
+      - op: add
+        path: "/spec/env/-"
+        value:
+          name: novari.flyt.egrunnerverv.service-context-path
+          value: "$URL_BASE_PATH/$NAMESPACE"$ENV_PATCHES$DISPATCH_PATCHES
       - op: replace
         path: "/spec/probes/startup/path"
         value: "$STARTUP_PATH"

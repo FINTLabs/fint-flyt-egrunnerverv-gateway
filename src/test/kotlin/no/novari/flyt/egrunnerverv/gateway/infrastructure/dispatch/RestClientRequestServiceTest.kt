@@ -1,6 +1,5 @@
 package no.novari.flyt.egrunnerverv.gateway.infrastructure.dispatch
 
-import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
 import no.novari.flyt.egrunnerverv.gateway.infrastructure.dispatch.model.InstanceReceiptDispatchEntity
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.assertThrows
@@ -16,6 +15,8 @@ import org.springframework.test.web.client.response.MockRestResponseCreators.wit
 import org.springframework.test.web.client.response.MockRestResponseCreators.withStatus
 import org.springframework.web.client.RestClient
 import org.springframework.web.client.RestClientException
+import tools.jackson.module.kotlin.jsonMapper
+import tools.jackson.module.kotlin.kotlinModule
 import java.io.IOException
 
 @ExtendWith(OutputCaptureExtension::class)
@@ -26,7 +27,7 @@ class RestClientRequestServiceTest {
         httpError: Boolean,
         output: CapturedOutput,
     ) {
-        val objectMapper = jacksonObjectMapper()
+        val objectMapper = jsonMapper { addModule(kotlinModule()) }
         val builder = RestClient.builder()
         val server = MockRestServiceServer.bindTo(builder).build()
         val service = RestClientRequestService(builder.build(), objectMapper)
@@ -46,9 +47,9 @@ class RestClientRequestServiceTest {
                 .lineSequence()
                 .filter { it.startsWith("{") }
                 .map { objectMapper.readTree(it) }
-                .single { it.path("message").asText() == "Failed to dispatch instance receipt" }
-        assertThat(failure.path("uri").asText()).isEqualTo(receipt.uri)
-        assertThat(failure.path("saksnummer").asText()).isEqualTo("202412345")
+                .single { it.path("message").asString() == "Failed to dispatch instance receipt" }
+        assertThat(failure.path("uri").asString()).isEqualTo(receipt.uri)
+        assertThat(failure.path("saksnummer").asString()).isEqualTo("202412345")
         assertThat(failure.has("statusCode")).isEqualTo(httpError)
         server.verify()
     }

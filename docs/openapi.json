@@ -1,0 +1,560 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "description": "External API for receiving eGrunnerverv saker and journalposter in Flyt.",
+    "title": "Flyt eGrunnerverv Gateway API",
+    "version": "v1"
+  },
+  "tags": [
+    {
+      "description": "Receive eGrunnerverv saker and journalposter.",
+      "name": "Instances"
+    }
+  ],
+  "paths": {
+    "/api/egrunnerverv/instances/{orgNr}/archive": {
+      "post": {
+        "description": "Receives an eGrunnerverv sak and maps it to a Flyt instance. When the sak is archived, Flyt writes the archive case id back to the record in ServiceNow.",
+        "operationId": "postSakInstance",
+        "parameters": [
+          {
+            "description": "Organization number of the county the instance is for.",
+            "example": 817920632,
+            "in": "path",
+            "name": "orgNr",
+            "required": true
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EgrunnervervSakInstance"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Instance accepted for processing."
+          },
+          "400": {
+            "description": "Invalid instance payload."
+          },
+          "401": {
+            "description": "Missing or invalid bearer token, or a token from another client."
+          },
+          "413": {
+            "description": "Request is too large."
+          },
+          "422": {
+            "description": "Instance was rejected: validation error, no active integration for it, or the email does not match the county or a user in the archive."
+          },
+          "500": {
+            "description": "File upload or other system error. Send the instance again later."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Submit sak",
+        "tags": [
+          "Instances"
+        ]
+      }
+    },
+    "/api/egrunnerverv/instances/{orgNr}/document": {
+      "post": {
+        "description": "Receives an eGrunnerverv journalpost for an archived sak and maps it to a Flyt instance. When the journalpost is archived, Flyt writes the journalpost number back to the record in ServiceNow.",
+        "operationId": "postJournalpostInstance",
+        "parameters": [
+          {
+            "description": "Archive case id (saksnummer) of the sak the journalpost belongs to.",
+            "example": "2026/456",
+            "in": "query",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Organization number of the county the instance is for.",
+            "example": 817920632,
+            "in": "path",
+            "name": "orgNr",
+            "required": true
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EgrunnervervJournalpostInstanceBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "description": "Instance accepted for processing."
+          },
+          "400": {
+            "description": "Invalid instance payload."
+          },
+          "401": {
+            "description": "Missing or invalid bearer token, or a token from another client."
+          },
+          "413": {
+            "description": "Request is too large."
+          },
+          "422": {
+            "description": "Instance was rejected: validation error, no active integration for it, or the email does not match the county or a user in the archive."
+          },
+          "500": {
+            "description": "File upload or other system error. Send the instance again later."
+          }
+        },
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Submit journalpost",
+        "tags": [
+          "Instances"
+        ]
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "EgrunnervervJournalpostDocument": {
+        "type": "object",
+        "description": "Document with Base64 content.",
+        "properties": {
+          "dokumentBase64": {
+            "type": "string",
+            "description": "File content, Base64-encoded.",
+            "example": "JVBERi0xLjQK",
+            "minLength": 1
+          },
+          "filnavn": {
+            "type": "string",
+            "description": "File name.",
+            "example": "kontrakt.pdf"
+          },
+          "hoveddokument": {
+            "type": "boolean",
+            "description": "Whether this is the main document. Mark exactly one. If more are marked, only the first is archived; the others are dropped.",
+            "example": true
+          },
+          "tittel": {
+            "type": "string",
+            "description": "Document title.",
+            "example": "Kontrakt"
+          }
+        },
+        "required": [
+          "dokumentBase64",
+          "filnavn",
+          "hoveddokument",
+          "tittel"
+        ]
+      },
+      "EgrunnervervJournalpostInstanceBody": {
+        "type": "object",
+        "description": "eGrunnerverv journalpost that is mapped to a Flyt instance.",
+        "properties": {
+          "bnr": {
+            "type": "string",
+            "description": "Bruksnummer.",
+            "example": "3"
+          },
+          "dokumentDato": {
+            "type": "string",
+            "description": "Document date.",
+            "example": "2024-01-01"
+          },
+          "dokumentNavn": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Document name.",
+            "example": "Kontrakt"
+          },
+          "dokumenter": {
+            "type": "array",
+            "description": "Documents. Exactly one must have `hoveddokument: true`.",
+            "items": {
+              "$ref": "#/components/schemas/EgrunnervervJournalpostDocument"
+            }
+          },
+          "eierforhold": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Ownership type.",
+            "example": "Privat"
+          },
+          "fnr": {
+            "type": "string",
+            "description": "Festenummer.",
+            "example": "4"
+          },
+          "forsendelsesmaate": {
+            "type": "string",
+            "description": "Forsendelsesmåte.",
+            "example": "Digital"
+          },
+          "gnr": {
+            "type": "string",
+            "description": "Gårdsnummer.",
+            "example": "2"
+          },
+          "id": {
+            "type": "string",
+            "description": "Record id in eGrunnerverv."
+          },
+          "knr": {
+            "type": "string",
+            "description": "Kommunenummer.",
+            "example": "5001"
+          },
+          "kommunenavn": {
+            "type": "string",
+            "description": "Municipality name.",
+            "example": "TRONDHEIM"
+          },
+          "maltittel": {
+            "type": "string",
+            "description": "Template title.",
+            "example": "Kontrakt"
+          },
+          "mottakere": {
+            "type": "array",
+            "description": "Recipients.",
+            "items": {
+              "$ref": "#/components/schemas/EgrunnervervJournalpostReceiver"
+            }
+          },
+          "prosjektnavn": {
+            "type": "string",
+            "description": "Project name.",
+            "example": "Fv. 715 Ny bru"
+          },
+          "saksbehandler": {
+            "type": "string",
+            "description": "Email of the saksbehandler. Its domain must be the county's, and the county can require it to belong to a user in the archive.",
+            "example": "ola.nordmann@trondelagfylke.no"
+          },
+          "snr": {
+            "type": "string",
+            "description": "Seksjonsnummer.",
+            "example": "5"
+          },
+          "sys_id": {
+            "type": "string",
+            "description": "ServiceNow sys_id of the document record. Used as source application instance id in Flyt.",
+            "example": "f0e1d2c3b4a5968778695a4b3c2d1e0f"
+          },
+          "table": {
+            "type": "string",
+            "description": "ServiceNow table the document record comes from.",
+            "example": "x_nvas_grunnerverv_dokumenter",
+            "minLength": 1
+          },
+          "tittel": {
+            "type": "string",
+            "description": "Journalpost title.",
+            "example": "Kontrakt om grunnerverv"
+          }
+        },
+        "required": [
+          "bnr",
+          "dokumentDato",
+          "dokumenter",
+          "fnr",
+          "forsendelsesmaate",
+          "gnr",
+          "id",
+          "knr",
+          "kommunenavn",
+          "maltittel",
+          "prosjektnavn",
+          "saksbehandler",
+          "snr",
+          "sys_id",
+          "table",
+          "tittel"
+        ]
+      },
+      "EgrunnervervJournalpostReceiver": {
+        "type": "object",
+        "description": "Recipient of the journalpost.",
+        "properties": {
+          "epost": {
+            "type": "string",
+            "description": "Email address.",
+            "example": "kari.nordmann@example.com"
+          },
+          "navn": {
+            "type": "string",
+            "description": "Name.",
+            "example": "Kari Nordmann"
+          },
+          "organisasjonsnummer": {
+            "type": "string",
+            "description": "Organization number.",
+            "example": "999999999"
+          },
+          "postadresse": {
+            "type": "string",
+            "description": "Postal address.",
+            "example": "Gate 1"
+          },
+          "postnummer": {
+            "type": "string",
+            "description": "Postal code.",
+            "example": "7010"
+          },
+          "poststed": {
+            "type": "string",
+            "description": "Postal town.",
+            "example": "Trondheim"
+          },
+          "telefon": {
+            "type": "string",
+            "description": "Phone number.",
+            "example": "99887766"
+          }
+        },
+        "required": [
+          "epost",
+          "navn",
+          "organisasjonsnummer",
+          "postadresse",
+          "postnummer",
+          "poststed",
+          "telefon"
+        ]
+      },
+      "EgrunnervervSakInstance": {
+        "type": "object",
+        "description": "eGrunnerverv sak that is mapped to a Flyt instance.",
+        "properties": {
+          "adresse": {
+            "type": "string",
+            "description": "Address of the property.",
+            "example": "Gate 1"
+          },
+          "bnr": {
+            "type": "string",
+            "description": "Bruksnummer.",
+            "example": "3"
+          },
+          "eierforholdskode": {
+            "type": "string",
+            "description": "Code of the ownership type."
+          },
+          "eierforholdsnavn": {
+            "type": "string",
+            "description": "Name of the ownership type.",
+            "example": "Privat"
+          },
+          "fnr": {
+            "type": "string",
+            "description": "Festenummer.",
+            "example": "4"
+          },
+          "gnr": {
+            "type": "string",
+            "description": "Gårdsnummer.",
+            "example": "2"
+          },
+          "klasseringer": {
+            "type": "array",
+            "description": "Classifications of the sak.",
+            "items": {
+              "$ref": "#/components/schemas/EgrunnervervSakKlassering"
+            }
+          },
+          "knr": {
+            "type": "string",
+            "description": "Kommunenummer.",
+            "example": "5001"
+          },
+          "kommunenavn": {
+            "type": "string",
+            "description": "Municipality name.",
+            "example": "TRONDHEIM"
+          },
+          "prosjektnavn": {
+            "type": "string",
+            "description": "Project name.",
+            "example": "Fv. 715 Ny bru"
+          },
+          "prosjektnr": {
+            "type": "string",
+            "description": "Project number.",
+            "example": "42"
+          },
+          "saksansvarligEpost": {
+            "type": "string",
+            "description": "Email of the saksansvarlig. Its domain must be the county's, and the county can require it to belong to a user in the archive.",
+            "example": "ola.nordmann@trondelagfylke.no"
+          },
+          "saksparter": {
+            "type": "array",
+            "description": "Parties to the sak.",
+            "items": {
+              "$ref": "#/components/schemas/EgrunnervervSaksPart"
+            }
+          },
+          "snr": {
+            "type": "string",
+            "description": "Seksjonsnummer.",
+            "example": "5"
+          },
+          "sys_id": {
+            "type": "string",
+            "description": "ServiceNow sys_id of the sak. Used as source application instance id in Flyt.",
+            "example": "a1b2c3d4e5f60718293a4b5c6d7e8f90",
+            "minLength": 1
+          },
+          "table": {
+            "type": "string",
+            "description": "ServiceNow table the sak comes from.",
+            "example": "x_nvas_grunnerverv_grunnerverv",
+            "minLength": 1
+          },
+          "takstnummer": {
+            "type": "string",
+            "description": "Takstnummer.",
+            "example": "6"
+          },
+          "tittel": {
+            "type": "string",
+            "description": "Sak title.",
+            "example": "Grunnerverv Fv. 715"
+          }
+        },
+        "required": [
+          "adresse",
+          "bnr",
+          "eierforholdskode",
+          "eierforholdsnavn",
+          "fnr",
+          "gnr",
+          "knr",
+          "kommunenavn",
+          "prosjektnavn",
+          "prosjektnr",
+          "saksansvarligEpost",
+          "snr",
+          "sys_id",
+          "table",
+          "takstnummer",
+          "tittel"
+        ]
+      },
+      "EgrunnervervSakKlassering": {
+        "type": "object",
+        "description": "Classification of the sak.",
+        "properties": {
+          "beskrivelse": {
+            "type": "string",
+            "description": "Description."
+          },
+          "ordningsprinsipp": {
+            "type": "string",
+            "description": "Ordningsprinsipp."
+          },
+          "ordningsverdi": {
+            "type": "string",
+            "description": "Ordningsverdi."
+          },
+          "sortering": {
+            "type": "string",
+            "description": "Sort order.",
+            "example": "1"
+          },
+          "untattOffentlighet": {
+            "type": "string",
+            "description": "Whether the classification is exempt from public access: `true` or `false`.",
+            "example": "false"
+          }
+        },
+        "required": [
+          "beskrivelse",
+          "ordningsprinsipp",
+          "ordningsverdi",
+          "sortering",
+          "untattOffentlighet"
+        ]
+      },
+      "EgrunnervervSaksPart": {
+        "type": "object",
+        "description": "Party to the sak.",
+        "properties": {
+          "epost": {
+            "type": "string",
+            "description": "Email address.",
+            "example": "kari.nordmann@example.com"
+          },
+          "navn": {
+            "type": "string",
+            "description": "Name.",
+            "example": "Kari Nordmann"
+          },
+          "organisasjonsnummer": {
+            "type": "string",
+            "description": "Organization number.",
+            "example": "999999999"
+          },
+          "postadresse": {
+            "type": "string",
+            "description": "Postal address.",
+            "example": "Gate 1"
+          },
+          "postnummer": {
+            "type": "string",
+            "description": "Postal code.",
+            "example": "7010"
+          },
+          "poststed": {
+            "type": "string",
+            "description": "Postal town.",
+            "example": "Trondheim"
+          },
+          "telefon": {
+            "type": "string",
+            "description": "Phone number.",
+            "example": "99887766"
+          }
+        },
+        "required": [
+          "epost",
+          "navn",
+          "organisasjonsnummer",
+          "postadresse",
+          "postnummer",
+          "poststed",
+          "telefon"
+        ]
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  }
+}

@@ -211,6 +211,10 @@ ruter den, så hvert overlay setter `novari.flyt.egrunnerverv.org-nr`. Under `/a
 gjennom eksakte offentlige stier, så hver fil UI-et laster står i `novari.flyt.security.public-paths`.
 `EgrunnervervSecurityHttpTest` feiler hvis en springdoc-oppgradering trenger flere.
 
+`docs/openapi.json` genereres av `EgrunnervervSecurityHttpTest` fra OpenAPI-dokumentet appen serverer, og
+fint-flyt-architecture lager API-dokumentasjonen fra den. Etter en API-endring kjører du `gradle check` og committer den
+oppdaterte filen.
+
 ## Feilhåndtering
 
 Tjenesten returnerer `ProblemDetail` (`application/problem+json`) fra `GlobalExceptionHandler`.

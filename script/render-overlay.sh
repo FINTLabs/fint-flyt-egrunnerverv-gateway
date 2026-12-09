@@ -130,7 +130,13 @@ set_dispatch_urls() {
 }
 
 build_env_patches() {
-  local patches=""
+  # Swagger UI lies under the ingress path, so the app needs the org number too.
+  local patches="
+      - op: add
+        path: \"/spec/env/-\"
+        value:
+          name: novari.flyt.egrunnerverv.org-nr
+          value: \"${ORG_NUMBER}\""
 
   if [[ -n "${CHECK_SAKSANSVARLIG:-}" ]]; then
     patches+="

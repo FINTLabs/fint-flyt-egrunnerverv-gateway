@@ -24,11 +24,6 @@ patches:
       - op: add
         path: "/spec/env/-"
         value:
-          name: novari.flyt.egrunnerverv.org-nr
-          value: "930580694"
-      - op: add
-        path: "/spec/env/-"
-        value:
           name: novari.kafka.topic.org-id
           value: "ofk-no"
       - op: add
@@ -36,6 +31,11 @@ patches:
         value:
           name: novari.flyt.egrunnerverv.service-context-path
           value: "/ofk-no"
+      - op: add
+        path: "/spec/env/-"
+        value:
+          name: novari.flyt.egrunnerverv.org-nr
+          value: "930580694"
       - op: add
         path: "/spec/env/-"
         value:

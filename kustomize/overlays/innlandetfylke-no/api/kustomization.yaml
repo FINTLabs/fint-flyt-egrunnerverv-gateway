@@ -24,11 +24,6 @@ patches:
       - op: add
         path: "/spec/env/-"
         value:
-          name: novari.flyt.egrunnerverv.org-nr
-          value: "920717152"
-      - op: add
-        path: "/spec/env/-"
-        value:
           name: novari.kafka.topic.org-id
           value: "innlandetfylke-no"
       - op: add
@@ -36,6 +31,11 @@ patches:
         value:
           name: novari.flyt.egrunnerverv.service-context-path
           value: "/innlandetfylke-no"
+      - op: add
+        path: "/spec/env/-"
+        value:
+          name: novari.flyt.egrunnerverv.org-nr
+          value: "920717152"
       - op: add
         path: "/spec/env/-"
         value:

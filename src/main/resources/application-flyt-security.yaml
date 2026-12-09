@@ -4,3 +4,17 @@ novari:
       external:
         source-application: EGRUNNERVERV
         paths: /api/egrunnerverv/**
+      # Swagger UI under /api, so only exact routes may be public. SwaggerAccessTest fails if the UI needs another.
+      public-paths:
+        - /api/egrunnerverv/instances/${novari.flyt.egrunnerverv.org-nr}/swagger-ui
+        - /api/egrunnerverv/instances/${novari.flyt.egrunnerverv.org-nr}/swagger-ui/index.html
+        - /api/egrunnerverv/instances/${novari.flyt.egrunnerverv.org-nr}/swagger-ui/index.css
+        - /api/egrunnerverv/instances/${novari.flyt.egrunnerverv.org-nr}/swagger-ui/swagger-ui.css
+        - /api/egrunnerverv/instances/${novari.flyt.egrunnerverv.org-nr}/swagger-ui/swagger-ui-bundle.js
+        - /api/egrunnerverv/instances/${novari.flyt.egrunnerverv.org-nr}/swagger-ui/swagger-ui-standalone-preset.js
+        - /api/egrunnerverv/instances/${novari.flyt.egrunnerverv.org-nr}/swagger-ui/swagger-initializer.js
+        - /api/egrunnerverv/instances/${novari.flyt.egrunnerverv.org-nr}/swagger-ui/favicon-16x16.png
+        - /api/egrunnerverv/instances/${novari.flyt.egrunnerverv.org-nr}/swagger-ui/favicon-32x32.png
+        - /api/egrunnerverv/instances/${novari.flyt.egrunnerverv.org-nr}/v3/api-docs
+        - /api/egrunnerverv/instances/${novari.flyt.egrunnerverv.org-nr}/v3/api-docs/swagger-config
+        - /api/egrunnerverv/instances/${novari.flyt.egrunnerverv.org-nr}/v3/api-docs.yaml

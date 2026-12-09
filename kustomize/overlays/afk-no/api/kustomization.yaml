@@ -24,6 +24,11 @@ patches:
       - op: add
         path: "/spec/env/-"
         value:
+          name: novari.flyt.egrunnerverv.org-nr
+          value: "930580783"
+      - op: add
+        path: "/spec/env/-"
+        value:
           name: novari.kafka.topic.org-id
           value: "afk-no"
       - op: add

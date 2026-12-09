@@ -27,6 +27,11 @@ patches:
       - op: add
         path: "/spec/env/-"
         value:
+          name: novari.flyt.egrunnerverv.org-nr
+          value: "930068128"
+      - op: add
+        path: "/spec/env/-"
+        value:
           name: novari.kafka.topic.org-id
           value: "tromsfylke-no"
       - op: add

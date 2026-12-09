@@ -74,6 +74,7 @@ dependencies {
     implementation("tools.jackson.module:jackson-module-kotlin")
 
     implementation(libs.flyt.gateway.starter)
+    implementation(libs.springdoc.openapi.webmvc.ui)
     implementation(libs.flyt.cache)
     implementation(libs.fint.model.resource)
     // The FINT models bring Jackson 2.22.1, which has CVE-2026-89425, CVE-2026-89407, CVE-2026-91777, CVE-2026-91776,

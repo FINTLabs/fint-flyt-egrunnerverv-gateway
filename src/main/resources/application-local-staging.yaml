@@ -9,6 +9,7 @@ novari:
   flyt:
     file-service-url: http://localhost:8091
     egrunnerverv:
+      org-nr: "999999999"
       checkSaksansvarligEpost: false
       checkSaksbehandler: false
       dispatch:

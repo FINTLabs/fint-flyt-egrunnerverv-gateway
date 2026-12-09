@@ -7,7 +7,12 @@ import jakarta.validation.constraints.NotEmpty
 data class EgrunnervervJournalpostDocument(
     @field:Schema(description = "Document title.", example = "Kontrakt")
     val tittel: String,
-    @field:Schema(description = "Whether this is the main document.", example = "true")
+    @field:Schema(
+        description =
+            "Whether this is the main document. Mark exactly one. If more are marked, only the first is " +
+                "archived; the others are dropped.",
+        example = "true",
+    )
     val hoveddokument: Boolean,
     @field:Schema(description = "File name.", example = "kontrakt.pdf")
     val filnavn: String,

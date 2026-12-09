@@ -26,8 +26,11 @@ import org.springframework.web.bind.annotation.RestController
 @SecurityRequirement(name = OPEN_API_BEARER_AUTH_SCHEME)
 @ApiResponse(responseCode = "202", description = "Instance accepted for processing.", content = [Content()])
 @ApiResponse(responseCode = "400", description = "Invalid instance payload.", content = [Content()])
-@ApiResponse(responseCode = "401", description = "Missing or invalid bearer token.", content = [Content()])
-@ApiResponse(responseCode = "403", description = "Source application is not authorized.", content = [Content()])
+@ApiResponse(
+    responseCode = "401",
+    description = "Missing or invalid bearer token, or a token from another client.",
+    content = [Content()],
+)
 @ApiResponse(responseCode = "413", description = "Request is too large.", content = [Content()])
 @ApiResponse(
     responseCode = "422",

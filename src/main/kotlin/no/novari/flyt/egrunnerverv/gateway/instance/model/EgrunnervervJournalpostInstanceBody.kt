@@ -60,7 +60,7 @@ data class EgrunnervervJournalpostInstanceBody(
     val mottakere: List<@Valid EgrunnervervJournalpostReceiver> = emptyList(),
     @field:Schema(
         description = "Documents. At least one must have `hoveddokument: true`; the first such is the main document.",
-        requiredMode = Schema.RequiredMode.NOT_REQUIRED,
+        requiredMode = Schema.RequiredMode.REQUIRED,
     )
     val dokumenter: List<@Valid EgrunnervervJournalpostDocument> = emptyList(),
 )

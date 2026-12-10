@@ -23,14 +23,11 @@ class ServiceNowRestClientConfiguration {
     fun serviceNowAuthorizedClientManager(
         clientRegistrationRepository: ClientRegistrationRepository,
         authorizedClientService: OAuth2AuthorizedClientService,
-        props: ServiceNowDispatchProperties,
     ): OAuth2AuthorizedClientManager {
-        // Spring Security 7 has no password grant. Refresh as before, and a new password grant when that is not possible.
         val provider =
             OAuth2AuthorizedClientProviderBuilder
                 .builder()
-                .provider(PasswordGrantAuthorizedClientProvider(props.username, props.password))
-                .refreshToken()
+                .clientCredentials()
                 .build()
 
         return AuthorizedClientServiceOAuth2AuthorizedClientManager(
@@ -81,7 +78,5 @@ class ServiceNowRestClientConfiguration {
 @ConfigurationProperties(prefix = "novari.flyt.egrunnerverv.dispatch")
 data class ServiceNowDispatchProperties(
     var baseUrl: String = "",
-    var username: String = "",
-    var password: String = "",
     var registrationId: String = "",
 )

@@ -42,6 +42,11 @@ patches:
       - op: add
         path: "/spec/env/-"
         value:
+          name: novari.flyt.egrunnerverv.org-nr
+          value: "817920632"
+      - op: add
+        path: "/spec/env/-"
+        value:
           name: novari.flyt.egrunnerverv.checkSaksansvarligEpost
           value: "false"
       - op: add

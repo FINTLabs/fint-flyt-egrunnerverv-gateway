@@ -17,6 +17,7 @@ import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc
 import org.springframework.http.MediaType
 import org.springframework.kafka.config.KafkaListenerEndpointRegistry
+import org.springframework.mock.web.MockHttpServletResponse
 import org.springframework.security.oauth2.jose.jws.SignatureAlgorithm
 import org.springframework.security.oauth2.jwt.JwsHeader
 import org.springframework.security.oauth2.jwt.JwtClaimsSet
@@ -26,6 +27,7 @@ import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
 import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.web.servlet.MockMvc
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import org.testcontainers.junit.jupiter.Container
@@ -49,6 +51,7 @@ import java.time.Instant
         "novari.flyt.egrunnerverv.dispatch.client-id=service-now-client",
         "novari.flyt.egrunnerverv.dispatch.client-secret=test",
         "slack.webhook.url=",
+        "novari.flyt.egrunnerverv.org-nr=$ORG_NR",
     ],
 )
 @AutoConfigureMockMvc
@@ -103,13 +106,51 @@ class EgrunnervervSecurityHttpTest {
         )
     }
 
+    /**
+     * Loads Swagger UI as a browser does, without a token. It lies under the ingress path for the county's orgnr, where
+     * flyt-security-starter only allows exact public paths, so this fails when a springdoc upgrade makes the UI load a
+     * file that is not listed in `novari.flyt.security.public-paths`.
+     */
+    @Test
+    fun `docs openapi json matches the generated OpenAPI document`() {
+        assertOpenApiFileIsUpToDate(getWithoutToken("$API_BASE/v3/api-docs").contentAsString)
+    }
+
+    @Test
+    fun `Swagger UI and everything it loads are public`() {
+        val redirect = getWithoutToken("$API_BASE/swagger-ui")
+        assertThat(redirect.status).isEqualTo(302)
+        assertThat(redirect.redirectedUrl).endsWith("$API_BASE/swagger-ui/index.html")
+
+        val index = getWithoutToken("$API_BASE/swagger-ui/index.html")
+        assertThat(index.status).isEqualTo(200)
+        val files =
+            Regex("""(?:src|href)="(?:\./)?([^"/:]+)"""")
+                .findAll(index.contentAsString)
+                .map { it.groupValues[1] }
+                .toList()
+        assertThat(files).contains("swagger-ui-bundle.js", "swagger-initializer.js")
+        files.forEach { file ->
+            assertThat(getWithoutToken("$API_BASE/swagger-ui/$file").status).`as`(file).isEqualTo(200)
+        }
+
+        assertThat(getWithoutToken("$API_BASE/swagger-ui/swagger-initializer.js").contentAsString)
+            .contains("$API_BASE/v3/api-docs/swagger-config")
+        assertThat(getWithoutToken("$API_BASE/v3/api-docs/swagger-config").status).isEqualTo(200)
+        assertThat(getWithoutToken("$API_BASE/v3/api-docs").status).isEqualTo(200)
+        assertThat(getWithoutToken("$API_BASE/v3/api-docs.yaml").status).isEqualTo(200)
+        assertThat(getWithoutToken("$API_BASE/swagger-ui/other.js").status).isEqualTo(401)
+    }
+
+    private fun getWithoutToken(path: String): MockHttpServletResponse = mvc.perform(get(path)).andReturn().response
+
     private fun submit(
         token: String,
         expectedStatus: Int,
     ) {
         mvc
             .perform(
-                post("/api/egrunnerverv/instances/999/archive")
+                post("$API_BASE/archive")
                     .header("Authorization", "Bearer $token")
                     .contentType(MediaType.APPLICATION_JSON)
                     .content(SAK_INSTANCE),
@@ -175,3 +216,6 @@ class EgrunnervervSecurityHttpTest {
         }
     }
 }
+
+private const val ORG_NR = "999"
+private const val API_BASE = "/api/egrunnerverv/instances/$ORG_NR"

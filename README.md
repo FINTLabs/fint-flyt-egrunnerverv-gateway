@@ -205,6 +205,16 @@ Respons:
 - `400 Bad Request` ved ugyldig request
 - `422 Unprocessable Entity` ved domenefeil fra instance-prosessering
 
+Swagger UI ligger på `/api/egrunnerverv/instances/<orgnr>/swagger-ui`, og OpenAPI-dokumentet på
+`/api/egrunnerverv/instances/<orgnr>/v3/api-docs` (`.yaml` for YAML). De ligger under orgnr-stien fordi ingressen bare
+ruter den, så hvert overlay setter `novari.flyt.egrunnerverv.org-nr`. Under `/api` slipper flyt-security-starter bare
+gjennom eksakte offentlige stier, så hver fil UI-et laster står i `novari.flyt.security.public-paths`.
+`EgrunnervervSecurityHttpTest` feiler hvis en springdoc-oppgradering trenger flere.
+
+`docs/openapi.json` genereres av `EgrunnervervSecurityHttpTest` fra OpenAPI-dokumentet appen serverer, og
+fint-flyt-architecture lager API-dokumentasjonen fra den. Etter en API-endring kjører du `gradle check` og committer den
+oppdaterte filen.
+
 ## Feilhåndtering
 
 Tjenesten returnerer `ProblemDetail` (`application/problem+json`) fra `GlobalExceptionHandler`.
@@ -252,6 +262,7 @@ Vanlige properties og secrets:
 | `fint.flyt.authorization.sso.client-id`           | OAuth2 client id for interne FLYT-kall.                                                               |
 | `fint.flyt.authorization.sso.client-secret`       | OAuth2 client secret for interne FLYT-kall.                                                           |
 | `novari.flyt.egrunnerverv.service-context-path`   | Kontekststi til de andre FLYT-tjenestene: `/<org>` i api og `/beta/<org>` i beta. Settes per overlay. |
+| `novari.flyt.egrunnerverv.org-nr`                 | Orgnr i ingress-stien, der Swagger UI ligger. Settes per overlay.                                     |
 | `novari.flyt.archive-gateway-url`                 | Base URL til archive-gateway. Standard bygger på `service-context-path`.                              |
 | `novari.flyt.file-service-url`                    | Base URL til fil-tjenesten.                                                                           |
 | `novari.flyt.egrunnerverv.dispatch.base-url`      | Base URL til ServiceNow-tabell-API.                                                                   |

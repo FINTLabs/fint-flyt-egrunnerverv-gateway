@@ -18,6 +18,8 @@ novari:
       # The other FLYT services run under /<org> (api) or /beta/<org> (beta), unlike this gateway, so the
       # internal URLs cannot be derived from server.servlet.context-path. Set per overlay.
       service-context-path: ""
+      # org-nr has no default: set per overlay. The ingress only routes /api/egrunnerverv/instances/<org-nr>, so
+      # Swagger UI must lie under it.
     intgr-conf-service-url: http://fint-flyt-intgr-conf-service:8080${novari.flyt.egrunnerverv.service-context-path}
     history-service-url: http://fint-flyt-history-service:8080${novari.flyt.egrunnerverv.service-context-path}
     archive-gateway-url: http://fint-flyt-archive-gateway:8080${novari.flyt.egrunnerverv.service-context-path}
@@ -46,3 +48,11 @@ spring:
     multipart:
       max-file-size: 100MB
       max-request-size: 100MB
+
+springdoc:
+  writer-with-order-by-keys: true
+  default-produces-media-type: application/json
+  swagger-ui:
+    path: /api/egrunnerverv/instances/${novari.flyt.egrunnerverv.org-nr}/swagger-ui
+  api-docs:
+    path: /api/egrunnerverv/instances/${novari.flyt.egrunnerverv.org-nr}/v3/api-docs

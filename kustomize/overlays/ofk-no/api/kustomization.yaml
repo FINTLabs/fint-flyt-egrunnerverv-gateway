@@ -34,6 +34,11 @@ patches:
       - op: add
         path: "/spec/env/-"
         value:
+          name: novari.flyt.egrunnerverv.org-nr
+          value: "930580694"
+      - op: add
+        path: "/spec/env/-"
+        value:
           name: novari.flyt.egrunnerverv.dispatch.base-url
           value: "https://vigoiks.service-now.com/api/now/table"
       - op: add

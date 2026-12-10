@@ -19,10 +19,13 @@
         "parameters": [
           {
             "description": "Organization number of the county the instance is for.",
-            "example": 817920632,
             "in": "path",
             "name": "orgNr",
-            "required": true
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "998283914"
+            }
           }
         ],
         "requestBody": {
@@ -83,10 +86,13 @@
           },
           {
             "description": "Organization number of the county the instance is for.",
-            "example": 817920632,
             "in": "path",
             "name": "orgNr",
-            "required": true
+            "required": true,
+            "schema": {
+              "type": "string",
+              "example": "998283914"
+            }
           }
         ],
         "requestBody": {

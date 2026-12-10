@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.Operation
 import io.swagger.v3.oas.annotations.Parameter
 import io.swagger.v3.oas.annotations.enums.ParameterIn
 import io.swagger.v3.oas.annotations.media.Content
+import io.swagger.v3.oas.annotations.media.Schema
 import io.swagger.v3.oas.annotations.responses.ApiResponse
 import io.swagger.v3.oas.annotations.security.SecurityRequirement
 import io.swagger.v3.oas.annotations.tags.Tag
@@ -60,7 +61,7 @@ class EgrunnervervInstanceController(
         name = "orgNr",
         `in` = ParameterIn.PATH,
         description = "Organization number of the county the instance is for.",
-        example = "817920632",
+        schema = Schema(type = "string", example = "998283914"),
     )
     @PostMapping("archive")
     @ResponseStatus(HttpStatus.ACCEPTED)
@@ -80,7 +81,7 @@ class EgrunnervervInstanceController(
         name = "orgNr",
         `in` = ParameterIn.PATH,
         description = "Organization number of the county the instance is for.",
-        example = "817920632",
+        schema = Schema(type = "string", example = "998283914"),
     )
     @PostMapping("document")
     @ResponseStatus(HttpStatus.ACCEPTED)

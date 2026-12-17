@@ -119,7 +119,7 @@
             "description": "Request is too large."
           },
           "422": {
-            "description": "Instance was rejected: validation error, no active integration for it, or the email does not match the county or a user in the archive."
+            "description": "Journalpost was rejected: more than one document has `hoveddokument: true`, a validation error, no active integration, or the email does not match the county or a user in the archive."
           },
           "500": {
             "description": "File upload or other system error. Send the instance again later."
@@ -156,7 +156,7 @@
           },
           "hoveddokument": {
             "type": "boolean",
-            "description": "Whether this is the main document. Mark exactly one. If more are marked, only the first is archived; the others are dropped.",
+            "description": "Whether this is the main document. Mark exactly one. Journalposts with more than one main document are rejected with 422.",
             "example": true
           },
           "tittel": {
@@ -196,7 +196,7 @@
           },
           "dokumenter": {
             "type": "array",
-            "description": "Documents. Exactly one must have `hoveddokument: true`.",
+            "description": "Documents. Exactly one must have `hoveddokument: true`. More than one is rejected with 422.",
             "items": {
               "$ref": "#/components/schemas/EgrunnervervJournalpostDocument"
             }

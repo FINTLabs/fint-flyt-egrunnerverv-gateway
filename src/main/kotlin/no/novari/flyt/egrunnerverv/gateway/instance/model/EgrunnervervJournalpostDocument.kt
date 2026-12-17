@@ -9,8 +9,8 @@ data class EgrunnervervJournalpostDocument(
     val tittel: String,
     @field:Schema(
         description =
-            "Whether this is the main document. Mark exactly one. If more are marked, only the first is " +
-                "archived; the others are dropped.",
+            "Whether this is the main document. Mark exactly one. Journalposts with more than one " +
+                "main document are rejected with 422.",
         example = "true",
     )
     val hoveddokument: Boolean,

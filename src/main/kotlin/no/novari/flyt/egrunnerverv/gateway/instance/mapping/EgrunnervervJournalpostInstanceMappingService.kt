@@ -54,6 +54,11 @@ class EgrunnervervJournalpostInstanceMappingService(
                 ""
             }
 
+        if (body.dokumenter.count { it.hoveddokument } > 1) {
+            throw MultipleMainDocumentsException(
+                "Exactly one document per journalpost must be flagged as hoveddokument",
+            )
+        }
         val hoveddokument =
             body.dokumenter.firstOrNull { it.hoveddokument }
                 ?: throw IllegalStateException("No hoveddokument")

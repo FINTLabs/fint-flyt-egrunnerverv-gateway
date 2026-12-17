@@ -83,6 +83,13 @@ class EgrunnervervInstanceController(
         description = "Organization number of the county the instance is for.",
         schema = Schema(type = "string", example = "998283914"),
     )
+    @ApiResponse(
+        responseCode = "422",
+        description =
+            "Journalpost was rejected: more than one document has `hoveddokument: true`, a validation error, " +
+                "no active integration, or the email does not match the county or a user in the archive.",
+        content = [Content()],
+    )
     @PostMapping("document")
     @ResponseStatus(HttpStatus.ACCEPTED)
     fun postJournalpostInstance(

@@ -59,7 +59,8 @@ data class EgrunnervervJournalpostInstanceBody(
     @field:Schema(description = "Recipients.", requiredMode = Schema.RequiredMode.NOT_REQUIRED)
     val mottakere: List<@Valid EgrunnervervJournalpostReceiver> = emptyList(),
     @field:Schema(
-        description = "Documents. Exactly one must have `hoveddokument: true`. More than one is rejected with 422.",
+        description =
+            "Documents. Exactly one must have `hoveddokument: true`. None or more than one is rejected with 422.",
         requiredMode = Schema.RequiredMode.REQUIRED,
     )
     val dokumenter: List<@Valid EgrunnervervJournalpostDocument> = emptyList(),

@@ -36,7 +36,6 @@ Kotlin-basert Spring Boot-tjeneste for mottak av eGrunnerverv-instanser i Flyt. 
 | `DispatchService`                               | Håndterer lagring, konvertering og retry av dispatch-kvitteringer. |
 | `ArchiveGatewayClient`                          | Henter `SakResource` fra archive-gateway over HTTP.                |
 | `RestClientRequestService`                      | Sender kvitteringer til ServiceNow.                                |
-| `GlobalExceptionHandler`                        | Standardiserer feilresponser med `ProblemDetail`.                  |
 
 ## Flyt
 
@@ -148,7 +147,7 @@ Respons:
 
 ### POST `/document?id={saksnummer}`
 
-Oppretter en `journalpost`-instans. Requesten må inneholde ett hoveddokument (`hoveddokument=true`).
+Oppretter en `journalpost`-instans. Requesten må inneholde nøyaktig ett hoveddokument (`hoveddokument=true`).
 
 Eksempel:
 
@@ -217,14 +216,19 @@ oppdaterte filen.
 
 ## Feilhåndtering
 
-Tjenesten returnerer `ProblemDetail` (`application/problem+json`) fra `GlobalExceptionHandler`.
+Feilsvarene er `ErrorResponse` (`timestamp`, `status`, `error`, `message`, `path`) fra `GlobalExceptionHandler` i
+flyt-gateway-starter.
 
 Typiske statuser:
 
-- `400 Bad Request`: valideringsfeil, ugyldig JSON eller manglende query-parametre
+- `400 Bad Request`: valideringsfeil, for eksempel et dokument som ikke er Base64, ugyldig JSON eller manglende
+  query-parametre
 - `405 Method Not Allowed`: ikke støttet HTTP-metode
-- `422 Unprocessable Entity`: domenefeil fra instance-gateway, for eksempel manglende integrasjon eller avvist instance
+- `413 Content Too Large`: forespørselen eller et dokument er for stort
+- `422 Unprocessable Entity`: avvist instans, for eksempel manglende integrasjon, ugyldig e-post, ikke nøyaktig ett
+  hoveddokument eller ukjent filendelse
 - `500 Internal Server Error`: uventede serverfeil
+- `502 Bad Gateway`: fil-tjenesten feilet eller svarte ikke
 
 Interne detaljer eksponeres ikke i generiske `500`-responser, men alle feil logges.
 

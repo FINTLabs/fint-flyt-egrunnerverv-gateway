@@ -1,6 +1,7 @@
 package no.novari.flyt.egrunnerverv.gateway.instance.mapping
 
 import no.novari.flyt.egrunnerverv.gateway.exception.ArchiveResourceNotFoundException
+import no.novari.flyt.egrunnerverv.gateway.exception.InvalidEmailException
 import no.novari.flyt.egrunnerverv.gateway.exception.NonMatchingEmailDomainWithOrgIdException
 import no.novari.flyt.egrunnerverv.gateway.infrastructure.slack.SlackAlertService
 import no.novari.flyt.egrunnerverv.gateway.instance.ResourceRepository
@@ -14,7 +15,6 @@ import org.springframework.beans.factory.annotation.Value
 import org.springframework.http.MediaType
 import org.springframework.http.MediaTypeFactory
 import org.springframework.stereotype.Service
-import java.util.Base64
 import java.util.UUID
 
 @Service
@@ -40,7 +40,7 @@ class EgrunnervervJournalpostInstanceMappingService(
         if (checkEmailDomain) {
             val domain =
                 formattingUtilsService.extractEmailDomain(saksbehandlerEpostFormatted)
-                    ?: throw IllegalArgumentException("Invalid email address")
+                    ?: throw InvalidEmailException("saksbehandler")
             if (domain != orgId) {
                 throw NonMatchingEmailDomainWithOrgIdException(domain, orgId)
             }
@@ -54,14 +54,8 @@ class EgrunnervervJournalpostInstanceMappingService(
                 ""
             }
 
-        if (body.dokumenter.count { it.hoveddokument } > 1) {
-            throw MultipleMainDocumentsException(
-                "Exactly one document per journalpost must be flagged as hoveddokument",
-            )
-        }
         val hoveddokument =
-            body.dokumenter.firstOrNull { it.hoveddokument }
-                ?: throw IllegalStateException("No hoveddokument")
+            body.dokumenter.singleOrNull { it.hoveddokument } ?: throw MainDocumentCountException()
         val vedlegg = body.dokumenter.filterNot { it.hoveddokument }
 
         val hoveddokumentMediaType = getMediaType(hoveddokument)
@@ -145,7 +139,7 @@ class EgrunnervervJournalpostInstanceMappingService(
     private fun getMediaType(document: EgrunnervervJournalpostDocument): MediaType =
         MediaTypeFactory
             .getMediaType(document.filnavn)
-            .orElseThrow { IllegalArgumentException("No media type found for fileName=${document.filnavn}") }
+            .orElseThrow { UnknownFileTypeException(document.filnavn) }
 
     private fun mapAttachmentDocumentAndFileIdToInstanceObject(
         document: EgrunnervervJournalpostDocument,

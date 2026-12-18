@@ -1,6 +1,7 @@
 package no.novari.flyt.egrunnerverv.gateway.instance.mapping
 
 import no.novari.flyt.egrunnerverv.gateway.exception.ArchiveResourceNotFoundException
+import no.novari.flyt.egrunnerverv.gateway.exception.InvalidEmailException
 import no.novari.flyt.egrunnerverv.gateway.exception.NonMatchingEmailDomainWithOrgIdException
 import no.novari.flyt.egrunnerverv.gateway.infrastructure.slack.SlackAlertService
 import no.novari.flyt.egrunnerverv.gateway.instance.ResourceRepository
@@ -74,6 +75,20 @@ class EgrunnervervJournalpostInstanceMappingServiceTest {
                 persistFile = persistFile,
             )
         }.isInstanceOf(NonMatchingEmailDomainWithOrgIdException::class.java)
+    }
+
+    @Test
+    fun `rejects an email without a domain`() {
+        whenever(formattingUtilsService.extractEmailDomain("ikke-epost")).thenReturn(null)
+
+        assertThatThrownBy {
+            service.map(
+                sourceApplicationId = 10L,
+                incomingInstance = createInstance(saksbehandlerEpost = "ikke-epost"),
+                persistFile = persistFile,
+            )
+        }.isInstanceOf(InvalidEmailException::class.java)
+            .hasMessage("Invalid email address in 'saksbehandler'")
     }
 
     @Test

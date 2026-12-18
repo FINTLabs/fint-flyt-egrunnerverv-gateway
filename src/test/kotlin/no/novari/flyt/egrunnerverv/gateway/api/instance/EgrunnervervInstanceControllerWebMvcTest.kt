@@ -1,11 +1,11 @@
 package no.novari.flyt.egrunnerverv.gateway.api.instance
 
-import no.novari.flyt.egrunnerverv.gateway.api.error.EgrunnervervGlobalExceptionHandler
 import no.novari.flyt.egrunnerverv.gateway.instance.model.EgrunnervervJournalpostDocument
 import no.novari.flyt.egrunnerverv.gateway.instance.model.EgrunnervervJournalpostInstanceBody
 import no.novari.flyt.egrunnerverv.gateway.instance.model.EgrunnervervJournalpostReceiver
 import no.novari.flyt.egrunnerverv.gateway.instance.model.EgrunnervervSakInstance
 import no.novari.flyt.gateway.instance.InstanceProcessor
+import no.novari.flyt.gateway.instance.error.GlobalExceptionHandler
 import no.novari.flyt.security.UrlPaths.EXTERNAL_API
 import org.junit.jupiter.api.Test
 import org.mockito.kotlin.any
@@ -25,7 +25,7 @@ import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import tools.jackson.databind.json.JsonMapper
 
 @WebMvcTest(controllers = [EgrunnervervInstanceController::class])
-@Import(EgrunnervervGlobalExceptionHandler::class)
+@Import(GlobalExceptionHandler::class)
 class EgrunnervervInstanceControllerWebMvcTest {
     @Autowired
     private lateinit var mockMvc: MockMvc
@@ -69,24 +69,6 @@ class EgrunnervervInstanceControllerWebMvcTest {
             .andExpect(jsonPath("$.status").value(400))
             .andExpect(jsonPath("$.path").value("$EXTERNAL_API/egrunnerverv/instances/999/archive"))
             .andExpect(jsonPath("$.timestamp").exists())
-    }
-
-    @Test
-    fun `POST archive when processor throws IllegalArgumentException returns ErrorResponse 400`() {
-        doThrow(IllegalArgumentException("bad input"))
-            .whenever(sakInstanceProcessor)
-            .processInstance(any<EgrunnervervSakInstance>())
-
-        mockMvc
-            .perform(
-                org.springframework.test.web.servlet.request.MockMvcRequestBuilders
-                    .post("$EXTERNAL_API/egrunnerverv/instances/999/archive")
-                    .with(user("test-user"))
-                    .with(csrf())
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content(objectMapper.writeValueAsBytes(validSakInstance())),
-            ).andExpect(status().isBadRequest)
-            .andExpect(jsonPath("$.message").value("Invalid request"))
     }
 
     @Test

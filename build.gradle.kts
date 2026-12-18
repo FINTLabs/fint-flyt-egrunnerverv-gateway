@@ -105,6 +105,8 @@ dependencies {
 tasks.withType<KotlinCompile>().configureEach {
     compilerOptions {
         freeCompilerArgs.add("-Xjsr305=strict")
+        // Without it, List<@Valid T> is not validated: Hibernate Validator reads the annotation from the bytecode.
+        freeCompilerArgs.add("-Xemit-jvm-type-annotations")
     }
 }
 

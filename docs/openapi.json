@@ -43,19 +43,22 @@
             "description": "Instance accepted for processing."
           },
           "400": {
-            "description": "Invalid instance payload."
+            "description": "Invalid instance payload, such as a missing field or a document that is not Base64."
           },
           "401": {
             "description": "Missing or invalid bearer token, or a token from another client."
           },
           "413": {
-            "description": "Request is too large."
+            "description": "Request or document is too large."
           },
           "422": {
-            "description": "Instance was rejected: validation error, no active integration for it, or the email does not match the county or a user in the archive."
+            "description": "Instance was rejected: no active integration for it, or the email is invalid or does not match the county or a user in the archive."
           },
           "500": {
-            "description": "File upload or other system error. Send the instance again later."
+            "description": "System error in the gateway. Send the instance again later."
+          },
+          "502": {
+            "description": "Flyt could not store a document. Send the instance again later."
           }
         },
         "security": [
@@ -110,19 +113,22 @@
             "description": "Instance accepted for processing."
           },
           "400": {
-            "description": "Invalid instance payload."
+            "description": "Invalid instance payload, such as a missing field or a document that is not Base64."
           },
           "401": {
             "description": "Missing or invalid bearer token, or a token from another client."
           },
           "413": {
-            "description": "Request is too large."
+            "description": "Request or document is too large."
           },
           "422": {
-            "description": "Journalpost was rejected: more than one document has `hoveddokument: true`, a validation error, no active integration, or the email does not match the county or a user in the archive."
+            "description": "Journalpost was rejected: not exactly one document has `hoveddokument: true`, a file name with an unknown extension, a document Flyt cannot store, no active integration, or the email is invalid or does not match the county or a user in the archive."
           },
           "500": {
-            "description": "File upload or other system error. Send the instance again later."
+            "description": "System error in the gateway. Send the instance again later."
+          },
+          "502": {
+            "description": "Flyt could not store a document. Send the instance again later."
           }
         },
         "security": [
@@ -156,7 +162,7 @@
           },
           "hoveddokument": {
             "type": "boolean",
-            "description": "Whether this is the main document. Mark exactly one. Journalposts with more than one main document are rejected with 422.",
+            "description": "Whether this is the main document. Mark exactly one. Journalposts with none or more than one main document are rejected with 422.",
             "example": true
           },
           "tittel": {
@@ -196,7 +202,7 @@
           },
           "dokumenter": {
             "type": "array",
-            "description": "Documents. Exactly one must have `hoveddokument: true`. More than one is rejected with 422.",
+            "description": "Documents. Exactly one must have `hoveddokument: true`. None or more than one is rejected with 422.",
             "items": {
               "$ref": "#/components/schemas/EgrunnervervJournalpostDocument"
             }

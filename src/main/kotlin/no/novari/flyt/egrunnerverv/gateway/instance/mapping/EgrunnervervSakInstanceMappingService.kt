@@ -1,6 +1,7 @@
 package no.novari.flyt.egrunnerverv.gateway.instance.mapping
 
 import no.novari.flyt.egrunnerverv.gateway.exception.ArchiveResourceNotFoundException
+import no.novari.flyt.egrunnerverv.gateway.exception.InvalidEmailException
 import no.novari.flyt.egrunnerverv.gateway.exception.NonMatchingEmailDomainWithOrgIdException
 import no.novari.flyt.egrunnerverv.gateway.infrastructure.slack.SlackAlertService
 import no.novari.flyt.egrunnerverv.gateway.instance.ResourceRepository
@@ -36,7 +37,7 @@ class EgrunnervervSakInstanceMappingService(
         if (checkEmailDomain) {
             val domain =
                 formattingUtilsService.extractEmailDomain(saksansvarligEpostFormatted)
-                    ?: throw IllegalArgumentException("Invalid email address")
+                    ?: throw InvalidEmailException("saksansvarligEpost")
             if (domain != orgId) {
                 throw NonMatchingEmailDomainWithOrgIdException(domain, orgId)
             }

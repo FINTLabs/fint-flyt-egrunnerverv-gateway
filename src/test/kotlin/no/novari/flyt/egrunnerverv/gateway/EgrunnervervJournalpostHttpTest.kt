@@ -4,9 +4,11 @@ import com.nimbusds.jose.jwk.JWKSet
 import com.nimbusds.jose.jwk.gen.RSAKeyGenerator
 import com.nimbusds.jose.jwk.source.ImmutableJWKSet
 import com.sun.net.httpserver.HttpServer
-import no.novari.flyt.egrunnerverv.gateway.instance.mapping.MultipleMainDocumentsException
+import no.novari.flyt.egrunnerverv.gateway.instance.mapping.MainDocumentCountException
+import no.novari.flyt.egrunnerverv.gateway.instance.mapping.UnknownFileTypeException
 import no.novari.flyt.gateway.instance.FileClient
 import no.novari.flyt.gateway.instance.kafka.InstanceErrorEventProducerService
+import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
 import org.mockito.kotlin.any
@@ -26,6 +28,7 @@ import org.springframework.test.context.DynamicPropertySource
 import org.springframework.test.context.bean.override.mockito.MockitoBean
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import org.testcontainers.junit.jupiter.Container
 import org.testcontainers.junit.jupiter.Testcontainers
@@ -67,32 +70,53 @@ class EgrunnervervJournalpostHttpTest {
     private lateinit var instanceErrorEvents: InstanceErrorEventProducerService
 
     @ParameterizedTest
-    @ValueSource(ints = [2, 3])
-    fun `multiple hoveddokument are rejected with 422`(mainDocumentCount: Int) {
-        val document = """{"tittel":"Kontrakt","hoveddokument":true,"filnavn":"kontrakt.pdf","dokumentBase64":"AAAA"}"""
-        val documents = List(mainDocumentCount) { document }.joinToString(",")
-        val payload = """{
-          "sys_id":"SYS123","table":"table","tittel":"Kontrakt","dokumentDato":"2026-12-17",
-          "forsendelsesmaate":"Digital","kommunenavn":"OSLO","knr":"1","gnr":"2","bnr":"3","fnr":"4","snr":"5",
-          "id":"id-1","maltittel":"Mal","prosjektnavn":"Prosjekt","saksbehandler":"test@fintlabs.no",
-          "dokumenter":[$documents]
-        }"""
+    @ValueSource(ints = [0, 2, 3])
+    fun `a journalpost without exactly one hoveddokument is rejected with 422`(mainDocumentCount: Int) {
+        postJournalpost(List(mainDocumentCount) { document() }).andExpect(status().isUnprocessableContent)
 
-        mvc
-            .perform(
-                post("$API_BASE/document")
-                    .param("id", "2026/123")
-                    .header("Authorization", "Bearer ${token("egrunnerverv-client")}")
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .content(payload),
-            ).andExpect(status().isUnprocessableContent)
-
-        verify(instanceErrorEvents).publishInstanceRejectedErrorEvent(
-            any(),
-            any<MultipleMainDocumentsException>(),
-        )
+        verify(instanceErrorEvents).publishInstanceRejectedErrorEvent(any(), any<MainDocumentCountException>())
         verifyNoInteractions(fileClient)
     }
+
+    @Test
+    fun `a document with an unknown file extension is rejected with 422`() {
+        postJournalpost(listOf(document(filnavn = "kontrakt.ukjent")))
+            .andExpect(status().isUnprocessableContent)
+            .andExpect(jsonPath("$.message").value("Unknown file type for filnavn='kontrakt.ukjent'"))
+
+        verify(instanceErrorEvents).publishInstanceRejectedErrorEvent(any(), any<UnknownFileTypeException>())
+        verifyNoInteractions(fileClient)
+    }
+
+    @Test
+    fun `a document that is not Base64 is rejected with 400`() {
+        postJournalpost(listOf(document(dokumentBase64 = "ikke base64!")))
+            .andExpect(status().isBadRequest)
+            .andExpect(jsonPath("$.message").value("Invalid Base64-encoded string"))
+
+        verifyNoInteractions(fileClient)
+    }
+
+    private fun document(
+        filnavn: String = "kontrakt.pdf",
+        dokumentBase64: String = "AAAA",
+    ) = """{"tittel":"Kontrakt","hoveddokument":true,"filnavn":"$filnavn","dokumentBase64":"$dokumentBase64"}"""
+
+    private fun postJournalpost(documents: List<String>) =
+        mvc.perform(
+            post("$API_BASE/document")
+                .param("id", "2026/123")
+                .header("Authorization", "Bearer ${token("egrunnerverv-client")}")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(
+                    """{
+                      "sys_id":"SYS123","table":"table","tittel":"Kontrakt","dokumentDato":"2026-12-17",
+                      "forsendelsesmaate":"Digital","kommunenavn":"OSLO","knr":"1","gnr":"2","bnr":"3","fnr":"4",
+                      "snr":"5","id":"id-1","maltittel":"Mal","prosjektnavn":"Prosjekt",
+                      "saksbehandler":"test@fintlabs.no","dokumenter":[${documents.joinToString(",")}]
+                    }""",
+                ),
+        )
 
     companion object {
         private const val ISSUER = "https://idp.test/nam"
